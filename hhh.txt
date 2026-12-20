@@ -1,0 +1,55 @@
+Using Tailscale (a tailnet) is actually much simpler than Cloudflare because you don't need a domain name, a dashboard tunnel, or a ProxyCommand wrapper—both devices just join a private virtual network and talk directly over SSH.
+Here is the step-by-step setup split into Server Side (your Android phone) and Client Side (your PC/laptop).
+
+Part 1: Server Side (Your Android Phone)
+
+On Android, the easiest and most reliable way to run Tailscale is using the official Android app alongside Termux (running tailscaled directly inside Termux requires root).
+1. Join your tailnet on Android:
+• Install the Tailscale Android App from the Google Play Store or F-Droid.
+• Open the app, sign in, and toggle the VPN switch On.
+• Note your phone's Tailscale IP address (it starts with 100.x.y.z) or its MagicDNS name (e.g., android-phone).
+2. Set up and start SSH in Termux:
+Open Termux and run these commands:
+bash
+pkg update && pkg upgrade -y
+pkg install openssh -y
+passwd
+whoami
+sshd
+Use code with caution.
+(Write down the whoami output—e.g., u0_a264—and the password you just set.)
+3. Keep Termux awake (Optional):
+bash
+termux-wake-lock
+Use code with caution.
+(Prevents Android from putting sshd to sleep when the screen turns off.)
+
+Part 2: Client Side (Your PC or Laptop)
+
+Do these steps on the computer you are connecting from.
+1. Install and sign into Tailscale:
+• Download Tailscale from the Tailscale Download Page for Windows, macOS, or Linux.
+• Install it and sign in with the exact same account you used on your Android phone.
+2. Connect directly via SSH:
+Open your terminal or PowerShell and connect using your Termux username, your phone's Tailscale IP (100.x.y.z), and port 8022:
+bash
+ssh -p 8022 u0_a264@100.x.y.z
+Use code with caution.
+(Or using MagicDNS: ssh -p 8022 u0_a264@your-phone-name)
+Type yes to trust the fingerprint, enter your Termux password, and you are connected.
+
+Optional Shortcut on Your PC
+
+To avoid typing -p 8022 and the IP address every time, add this to your PC's ~/.ssh/config file (C:\Users\<YourUsername>\.ssh\config on Windows):
+text
+Host phone
+  HostName 100.x.y.z
+  Port 8022
+  User u0_a264
+Use code with caution.
+Now you can connect simply by typing:
+bash
+ssh phone
+Use code with caution.
+Would you like help setting up:
+SSH key authentication so you don't have to type a password every timeAuto-starting sshd whenever you open TermuxConnecting into a PRoot Linux distro automatically upon SSH login
